@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
+const PLACEMENTS_URL = "https://academically.com/success-stories/";
+
 const Header = () => {
   const router = useRouter();
   const pathname = usePathname();
@@ -14,8 +16,8 @@ const Header = () => {
     return null;
   }
 
-  const isPlacementsActive = pathname?.startsWith("/placements");
-  const isCoursesActive = pathname === "/" || pathname?.startsWith("/courses");
+  // Every public page on this site is a course page; placements live on academically.com.
+  const isCoursesActive = true;
 
   return (
     <header className="fixed top-0 left-0 z-50 w-full bg-white/95 backdrop-blur-md px-4 sm:px-8 lg:px-12 py-3.5 border-b border-slate-100 shadow-xs">
@@ -52,20 +54,13 @@ const Header = () => {
           </li>
 
           <li>
-            <Link
-              href="/placements"
-              className={`relative py-1 text-sm font-bold transition-all ${
-                isPlacementsActive
-                  ? "text-[#00D9B7]"
-                  : "text-slate-800 hover:text-[#00D9B7]"
-              }`}
+            <a
+              href={PLACEMENTS_URL}
+              className="relative py-1 text-sm font-bold text-slate-800 transition-all hover:text-[#00D9B7]"
               style={{ fontFamily: "var(--font-poppins), sans-serif" }}
             >
               Placements
-              {isPlacementsActive && (
-                <span className="absolute -bottom-1.5 left-0 w-full h-[2.5px] bg-[#00D9B7] rounded-full"></span>
-              )}
-            </Link>
+            </a>
           </li>
         </ul>
       </nav>

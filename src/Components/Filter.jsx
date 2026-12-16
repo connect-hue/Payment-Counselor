@@ -6,14 +6,8 @@ import Link from "next/link";
 import SearchBar from "./SearchBar";
 import CourseList from "./CourseList";
 import { formatS3Url } from "../utils/s3Helpers";
+import { ArrowRight, BookOpen, ChevronRight, Globe2, GraduationCap, Users } from "lucide-react";
 
-const filterData = [
-  { name: "All" },
-  { name: "New Zealand" },
-  { name: "Australia" },
-  { name: "United States" },
-  { name: "India" }
-];
 
 const coursesObject = {
   'Pharmacist': [
@@ -524,9 +518,7 @@ const FilterUrlSync = ({ onFilterChange }) => {
   const filterFromUrl = useSearchParams().get("filter");
 
   useEffect(() => {
-    onFilterChange(
-      filterFromUrl && filterData.some((f) => f.name === filterFromUrl) ? filterFromUrl : "All"
-    );
+    onFilterChange(filterFromUrl || "All");
   }, [filterFromUrl, onFilterChange]);
 
   return null;
@@ -621,100 +613,220 @@ const Filter = ({
   const [selectedFilter, setSelectedFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // 🔍 Function to filter by location
-  const filterCoursesByLocation = (location) => {
-    return location === "All"
-      ? courses
-      : courses.filter(course => (course.location || "").toLowerCase() === location.toLowerCase());
-  };
-
-  // 🔍 Function to filter by search query
-  const filterCoursesBySearch = (courseList, query) => {
-    if (!query) return courseList;
-    return courseList.filter(course =>
-      (course.name || "").toLowerCase().includes(query.toLowerCase()) ||
-      (course.description || "").toLowerCase().includes(query.toLowerCase())
-    );
-  };
-
-  const filteredCourses = filterCoursesBySearch(
-    filterCoursesByLocation(selectedFilter),
-    searchQuery
+  // Location chips come from the courses actually in this category, most common first.
+  const locationCounts = courses.reduce((acc, course) => {
+    const location = (course.location || "").trim();
+    if (location) acc[location] = (acc[location] || 0) + 1;
+    return acc;
+  }, {});
+  const locations = Object.keys(locationCounts).sort(
+    (a, b) => locationCounts[b] - locationCounts[a] || a.localeCompare(b)
   );
+  const activeFilter = locations.some((l) => l.toLowerCase() === selectedFilter.toLowerCase())
+    ? selectedFilter
+    : "All";
 
-  // const handleFilterClick = (location) => {
-  //   setSelectedFilter(location);
-  // };
+  const query = searchQuery.trim().toLowerCase();
+  const filteredCourses = courses.filter((course) => {
+    const matchesLocation =
+      activeFilter === "All" ||
+      (course.location || "").toLowerCase() === activeFilter.toLowerCase();
+    const matchesSearch =
+      !query ||
+      (course.name || "").toLowerCase().includes(query) ||
+      (course.description || "").toLowerCase().includes(query);
+    return matchesLocation && matchesSearch;
+  });
 
   const handleFilterClick = (filterName) => {
     setSelectedFilter(filterName);
 
     const newSearchParams = new URLSearchParams(window.location.search);
     if (filterName !== "All") {
-      newSearchParams.set('filter', filterName);
+      newSearchParams.set("filter", filterName);
     } else {
-      newSearchParams.delete('filter');
+      newSearchParams.delete("filter");
     }
 
-    const query = newSearchParams.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    const queryString = newSearchParams.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
   };
 
+  const clearFilters = () => {
+    setSearchQuery("");
+    handleFilterClick("All");
+  };
+
+  const title = name || "All";
+  const isCareerCategory = title.toLowerCase() === "job assistance";
+
   return (
-    <>
+    <main
+      className="relative min-h-screen overflow-x-hidden bg-gradient-to-b from-[#F0FDFB]/70 via-[#F8FAFC] to-[#F8FAFC] px-4 pb-20 pt-24 text-slate-900 sm:px-8 sm:pt-28 lg:px-12"
+      style={{ fontFamily: "var(--font-poppins), sans-serif" }}
+    >
       <Suspense fallback={null}>
         <FilterUrlSync onFilterChange={setSelectedFilter} />
       </Suspense>
-      <h1 className="text-2xl mt-24 font-bold px-4"></h1>
-      {loading ? (
-        <div className="min-h-[60vh] flex flex-col items-center justify-center p-8">
-          <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-[#00D9B7] border-t-transparent mb-4"></div>
-          <p className="text-gray-500 text-sm font-medium">Loading brochures...</p>
-        </div>
-      ) : courses.length === 0 ? (
-        <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center">
-          <h2 className="text-xl font-semibold text-[#030A21] mb-2">
-            No brochures available
-          </h2>
-          <p className="text-sm text-gray-500 mb-6 max-w-md">
-            There are currently no published brochures in this category.
+
+      <div className="mx-auto max-w-7xl">
+        {/* Hero */}
+        <section className="pt-2 sm:pt-4">
+          <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 text-sm font-medium text-slate-500">
+            <Link href="/" className="transition-colors hover:text-[#00A88F]">
+              Our Courses
+            </Link>
+            <ChevronRight className="h-4 w-4 text-slate-300" aria-hidden="true" />
+            <span className="text-slate-800">{title}</span>
+          </nav>
+
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#00D9B7]/40 bg-[#E6F8F5] px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#00A88F]">
+            <GraduationCap className="h-4 w-4" aria-hidden="true" />
+            <span>{title} Programs</span>
+          </div>
+
+          <h1 className="mb-4 text-4xl font-extrabold leading-[1.12] tracking-tight text-[#0F172A] sm:text-5xl">
+            {title}
+            <br />
+            <span className="bg-gradient-to-r from-[#00D9B7] via-[#00C4A7] to-[#00A88F] bg-clip-text text-transparent">
+              {isCareerCategory ? "Career Programs." : "Licensing Courses."}
+            </span>
+          </h1>
+
+          <p className="mb-6 max-w-xl text-base font-medium leading-relaxed text-slate-600 sm:text-lg">
+            {isCareerCategory
+              ? "Industry-focused training and placement support to move into your next healthcare role."
+              : "Prepare for your licensing exam, register with the regulator and start practising abroad, with expert-led online coaching."}
           </p>
-          <Link
-            href="/"
-            className="px-5 py-2.5 bg-[#00D9B7] text-[#030A21] font-semibold text-sm rounded-lg hover:bg-[#00c4a5] transition-colors"
-          >
-            Back to Courses
-          </Link>
-        </div>
-      ) : (
-        <>
-          {filteredCourses.length > 0 && (
-            <SearchBar onSearch={setSearchQuery} />
-          )}
-          {courses.length > 1 && (
-            <div
-              className="flex-wrap justify-center gap-2 sm:gap-4 mt-8 flex mx-6"
-              style={{ fontFamily: "var(--font-poppins), sans-serif" }}
-            >
-              {filterData.map((filter) => (
-                <button
-                  key={filter.name}
-                  className={`xl:px-8 px-6 py-3 border border-[#0FB995] text-sm sm:text-base rounded-md ${selectedFilter === filter.name
-                    ? "bg-[#0FB995] text-white"
-                    : "text-black"
-                    }`}
-                  onClick={() => handleFilterClick(filter.name)}
-                >
-                  {filter.name}
-                </button>
-              ))}
+
+          {!loading && courses.length > 0 && (
+            <div className="flex max-w-3xl flex-wrap items-center gap-3 border-t border-slate-200/80 pt-4 text-xs font-semibold text-slate-600 sm:gap-4 sm:text-sm">
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-[#00D9B7]" aria-hidden="true" />
+                <span>
+                  <strong className="font-bold text-slate-900">{courses.length}</strong>{" "}
+                  {courses.length === 1 ? "course" : "courses"}
+                </span>
+              </div>
+              {locations.length > 0 && (
+                <>
+                  <span className="font-bold text-slate-300">•</span>
+                  <div className="flex items-center gap-2">
+                    <Globe2 className="h-4 w-4 text-[#00D9B7]" aria-hidden="true" />
+                    <span>
+                      <strong className="font-bold text-slate-900">{locations.length}</strong>{" "}
+                      {locations.length === 1 ? "destination" : "destinations"}
+                    </span>
+                  </div>
+                </>
+              )}
+              <span className="font-bold text-slate-300">•</span>
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 text-[#00D9B7]" aria-hidden="true" />
+                <span>
+                  <strong className="font-bold text-slate-900">500+</strong> professionals trained
+                </span>
+              </div>
             </div>
           )}
-          <CourseList courses={filteredCourses} showFees={showFees} />
-        </>
-      )}
-    </>
+        </section>
+
+        {loading ? (
+          <CourseGridSkeleton />
+        ) : courses.length === 0 ? (
+          <div className="mt-12 flex flex-col items-center rounded-2xl border border-slate-200 bg-white px-6 py-20 text-center shadow-sm">
+            <h2 className="text-lg font-bold text-[#0F172A]">New programs coming soon</h2>
+            <p className="mt-2 max-w-sm text-sm text-slate-500">
+              There are no published courses in this category right now. Please check back soon.
+            </p>
+            <Link
+              href="/"
+              className="mt-6 flex items-center gap-2 rounded-xl bg-[#00D9B7] px-6 py-3 text-sm font-bold text-[#030A21] shadow-md shadow-[#00D9B7]/25 transition-all hover:-translate-y-0.5 hover:bg-[#00C4A7]"
+            >
+              Browse all categories
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        ) : (
+          <>
+            {/* Toolbar */}
+            <div className="mt-10 flex flex-col gap-4 sm:mt-12 lg:flex-row lg:items-center lg:justify-between">
+              {locations.length > 1 ? (
+                <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+                  <div className="flex w-max gap-2 sm:w-auto sm:flex-wrap" role="group" aria-label="Filter by location">
+                    {["All", ...locations].map((location) => {
+                      const isActive = activeFilter === location;
+                      const count = location === "All" ? courses.length : locationCounts[location];
+                      return (
+                        <button
+                          key={location}
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={() => handleFilterClick(location)}
+                          className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                            isActive
+                              ? "border-[#00D9B7] bg-[#00D9B7] text-[#030A21] shadow-md shadow-[#00D9B7]/25"
+                              : "border-slate-200 bg-white text-slate-600 hover:border-[#00D9B7]/60 hover:text-[#00A88F]"
+                          }`}
+                        >
+                          {location === "All" ? "All Locations" : location}
+                          <span
+                            className={`rounded-md px-1.5 text-xs ${
+                              isActive ? "bg-[#030A21]/10 text-[#030A21]" : "bg-slate-100 text-slate-500"
+                            }`}
+                          >
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div />
+              )}
+              <SearchBar value={searchQuery} onSearch={setSearchQuery} />
+            </div>
+
+            {filteredCourses.length > 0 ? (
+              <CourseList courses={filteredCourses} showFees={showFees} />
+            ) : (
+              <div className="mt-8 flex flex-col items-center rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
+                <h2 className="text-base font-bold text-[#0F172A]">No courses match your search</h2>
+                <p className="mt-2 text-sm text-slate-500">Try a different keyword or location.</p>
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="mt-5 cursor-pointer rounded-xl border-2 border-[#00D9B7] px-5 py-2 text-sm font-bold text-[#00A88F] transition-all hover:bg-[#00D9B7]/10"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </main>
   );
 };
+
+const CourseGridSkeleton = () => (
+  <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+    {Array.from({ length: 8 }).map((_, i) => (
+      <div
+        key={i}
+        className="overflow-hidden rounded-2xl border border-slate-700/50 bg-gradient-to-br from-[#16273D] via-[#121F33] to-[#0E1726]"
+      >
+        <div className="aspect-[3/2] animate-pulse bg-white/5" />
+        <div className="space-y-3 p-5">
+          <div className="h-4 w-1/3 animate-pulse rounded-full bg-white/10" />
+          <div className="h-4 w-4/5 animate-pulse rounded bg-white/10" />
+          <div className="h-3 w-2/5 animate-pulse rounded bg-white/10" />
+        </div>
+        <div className="h-11 border-t border-slate-800/80 bg-[#0A111C]/90" />
+      </div>
+    ))}
+  </div>
+);
 
 export default Filter;

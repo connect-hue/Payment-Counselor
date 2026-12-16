@@ -6,6 +6,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { formatS3Url } from "../utils/s3Helpers";
 import { shouldOptimizeImage } from "../utils/imageHelpers";
+import {
+    ArrowRight,
+    ChevronRight,
+    Clock,
+    Download,
+    GraduationCap,
+    IndianRupee,
+    MapPin,
+    Users,
+    Wallet,
+} from "lucide-react";
 
 function CourseDetailsPage({
     initialShowFees = true,
@@ -580,35 +591,7 @@ function CourseDetailsPage({
             }
         };
         fetchCourseAndSettings();
-        if (loading) {
-        return (
-            <div className="min-h-[70vh] flex flex-col items-center justify-center mt-16 p-8">
-                <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-[#00D9B7] border-t-transparent mb-4"></div>
-                <p className="text-gray-500 text-sm font-medium">Loading course brochure...</p>
-            </div>
-        );
-    }
-
-    if (unavailable || !coursed) {
-        return (
-            <div className="min-h-[70vh] flex flex-col items-center justify-center mt-16 p-8 text-center">
-                <h1 className="text-2xl font-bold text-[#030A21] mb-2" style={{ fontFamily: "var(--font-poppins), sans-serif" }}>
-                    Brochure Not Available
-                </h1>
-                <p className="text-sm text-gray-500 mb-6 max-w-md" style={{ fontFamily: "var(--font-outfit), sans-serif" }}>
-                    This course brochure is currently unpublished or could not be found.
-                </p>
-                <Link
-                    href="/"
-                    className="px-5 py-2.5 bg-[#00D9B7] text-[#030A21] font-semibold text-sm rounded-lg hover:bg-[#00c4a5] transition-colors"
-                >
-                    Browse All Courses
-                </Link>
-            </div>
-        );
-    }
-
-    return () => {
+        return () => {
             active = false;
         };
     }, [normalizedPath, hasServerData]);
@@ -653,127 +636,282 @@ function CourseDetailsPage({
         ? "/CourseImage/MSL.png" 
         : (coursed?.location === "India" ? "/CourseImage/Clinical-Drug-Development.png" : "/CourseImage/CDD.png"));
 
-    const Tile = ({ icon, heading, subtext, link }) => (
-        <div
-            className="flex flex-col items-center text-center p-4 lg:p-6 xl:p-8 rounded-2xl w-full"
-            style={{ background: "rgba(153, 246, 228, 0.3)" }}
+    const brochureUrl = formatS3Url(coursed?.brochureLink) || "";
+    const category = coursed?.category || "";
+    const descriptionText = coursed?.description || "";
+    const firstSentenceEnd = descriptionText.search(/[.!?](\s|$)/);
+    const heroSummary =
+        firstSentenceEnd > 40 && firstSentenceEnd < 260
+            ? descriptionText.slice(0, firstSentenceEnd + 1)
+            : descriptionText.length > 220
+                ? `${descriptionText.slice(0, 220).trim()}…`
+                : descriptionText;
+
+    const pageShell = (children) => (
+        <main
+            className="relative min-h-screen overflow-x-hidden bg-gradient-to-b from-[#F0FDFB]/70 via-[#F8FAFC] to-[#F8FAFC] px-4 pb-20 pt-24 text-slate-900 sm:px-8 sm:pt-28 lg:px-12"
+            style={{ fontFamily: "var(--font-poppins), sans-serif" }}
         >
-            <div className="mb-4 w-20 h-20 xl:w-24 xl:h-24">{icon}</div>
-            <h3 className="text-xl lg:text-2xl xl:text-3xl font-semibold">{heading}</h3>
-            <p className="text-md lg:text-lg xl:text-xl">
-                {link ? <a href={link} className="underline" target="_blank" rel="noreferrer">Click here</a> : subtext}
-            </p>
-        </div>
+            <div className="mx-auto max-w-7xl">{children}</div>
+        </main>
     );
 
     if (loading) {
-        return (
-            <div className="min-h-[70vh] flex flex-col items-center justify-center mt-16 p-8">
-                <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-[#00D9B7] border-t-transparent mb-4"></div>
-                <p className="text-gray-500 text-sm font-medium">Loading course brochure...</p>
+        return pageShell(
+            <div className="flex min-h-[60vh] flex-col items-center justify-center">
+                <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[#00D9B7] border-t-transparent" />
+                <p className="text-sm font-medium text-slate-500">Loading course…</p>
             </div>
         );
     }
 
     if (unavailable || !coursed) {
-        return (
-            <div className="min-h-[70vh] flex flex-col items-center justify-center mt-16 p-8 text-center">
-                <h1 className="text-2xl font-bold text-[#030A21] mb-2" style={{ fontFamily: "var(--font-poppins), sans-serif" }}>
-                    Brochure Not Available
-                </h1>
-                <p className="text-sm text-gray-500 mb-6 max-w-md" style={{ fontFamily: "var(--font-outfit), sans-serif" }}>
-                    This course brochure is currently unpublished or could not be found.
+        return pageShell(
+            <div className="mx-auto mt-10 flex max-w-xl flex-col items-center rounded-2xl border border-slate-200 bg-white px-6 py-20 text-center shadow-sm">
+                <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">Course not available</h1>
+                <p className="mt-2 max-w-md text-sm text-slate-500">
+                    This course is currently unpublished or could not be found.
                 </p>
                 <Link
                     href="/"
-                    className="px-5 py-2.5 bg-[#00D9B7] text-[#030A21] font-semibold text-sm rounded-lg hover:bg-[#00c4a5] transition-colors"
+                    className="mt-6 flex items-center gap-2 rounded-xl bg-[#00D9B7] px-6 py-3 text-sm font-bold text-[#030A21] shadow-md shadow-[#00D9B7]/25 transition-all hover:-translate-y-0.5 hover:bg-[#00C4A7]"
                 >
-                    Browse All Courses
+                    Browse all courses
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
             </div>
         );
     }
 
-    return (
-        <div className="flex-col items-center mt-4 justify-center w-[85%] mx-auto">
-            {/* YouTube Embed or Course Image */}
-            <div className="flex justify-center items-center w-full max-sm:mt-10 max-sm:mb-6">
-                {showImage ? (
-                    <Image
-                        src={formattedBrochureImg}
-                        alt={coursed?.name || "Course Image"}
-                        width={1555}
-                        height={1011}
-                        priority
-                        sizes="85vw"
-                        unoptimized={!shouldOptimizeImage(formattedBrochureImg)}
-                        className="w-full h-[90vh] max-sm:h-[40vh] rounded-xl shadow-lg scale-75 max-sm:scale-100 max-sm:mt-14 object-contain"
-                    />
-                ) : (
-                    <iframe
-                        src={embedUrl}
-                        title="YouTube Video"
-                        className="w-full h-[90vh] max-sm:h-[40vh] rounded-xl shadow-lg scale-75 max-sm:scale-100 max-sm:mt-14"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                    />
-                )}
-            </div>
+    const factCards = [
+        { icon: Clock, label: "Course duration", value: coursed?.duration },
+        { icon: Users, label: "Students enrolled", value: coursed?.students },
+        ...(showFees
+            ? [
+                { icon: Wallet, label: "Course fee (AUD)", value: coursed?.audfees },
+                { icon: IndianRupee, label: "Course fee (INR)", value: coursed?.inrfees },
+            ]
+            : [{ icon: MapPin, label: "Location", value: coursed?.location }]),
+    ].filter((fact) => fact.value);
 
-            {/* Course Heading */}
-            <h1 className="text-2xl lg:text-4xl font-semibold  text-[#3C3C3C]" style={{ fontFamily: "var(--font-poppins), sans-serif" }}>
-                {coursed?.name}
-            </h1>
-            <p className="mb-10 text-[#4E5566]" style={{ fontFamily: "var(--font-outfit), sans-serif" }}>
-                {coursed?.description}
-            </p>
+    const glanceRows = [
+        { label: "Duration", value: coursed?.duration },
+        { label: "Location", value: coursed?.location },
+        { label: "Profession", value: category },
+        { label: "Enrolled", value: coursed?.students },
+    ].filter((row) => row.value);
 
-            {/* Grid Tiles */}
-            <div className={`grid grid-cols-1 sm:grid-cols-2 ${showFees ? "lg:grid-cols-5" : "lg:grid-cols-3"} gap-6 mb-24`}>
-                {showFees && (
+    const headlineFee = showFees ? coursed?.audfees || coursed?.inrfees : "";
+
+    return pageShell(
+        <>
+            {/* Breadcrumb */}
+            <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm font-medium text-slate-500">
+                <Link href="/" className="transition-colors hover:text-[#00A88F]">
+                    Our Courses
+                </Link>
+                {category && (
                     <>
-                        <Tile
-                            icon={<svg width="135" height="94" viewBox="0 0 135 94" fill="none" xmlns="http://www.w3.org/2000/svg" className="xl:h-20 md:h-16 h-12">
-                                <path d="M11.9913 0C5.41867 0 0 5.48789 0 12.1444V81.8556C0 88.5121 5.41867 94 11.9913 94H122.3C128.872 94 134.28 88.5121 134.28 81.8556V61.9927H134.286V61.7749V32.0356V31.8125V12.1455C134.286 5.48895 128.872 0.00106095 122.305 0.00106095L11.9913 0ZM11.9913 8.50003H27.0459C25.336 18.1157 17.8821 25.6429 8.39241 27.3864V12.1448C8.39241 10.0517 9.92447 8.50003 11.9913 8.50003ZM35.4965 8.50003H98.7515C100.624 22.7529 111.818 34.0844 125.886 35.9816V58.0124C111.828 59.9142 100.645 71.2459 98.7569 85.4885H35.4965C33.6134 71.2615 22.4351 59.9245 8.39241 58.0124V35.9871C22.4507 34.0746 33.6232 22.743 35.4965 8.50003ZM107.24 8.50003H122.305C124.372 8.50003 125.893 10.0513 125.893 12.1444V27.3914C116.399 25.6596 108.945 18.1215 107.24 8.50003ZM67.1273 25.3519C55.3722 25.3519 45.7519 35.0951 45.7519 47.0004C45.7519 58.9057 55.3722 68.649 67.1273 68.649C78.8825 68.649 88.5337 58.9057 88.5337 47.0004C88.5337 35.0951 78.882 25.3519 67.1273 25.3519ZM67.1273 33.8519C74.3452 33.8519 80.1414 39.6904 80.1414 47.0004C80.1414 54.3104 74.3452 60.1383 67.1273 60.1383C59.9095 60.1383 54.1551 54.3104 54.1551 47.0004C54.1551 39.6904 59.9095 33.8519 67.1273 33.8519ZM125.893 66.6089V81.856C125.893 83.9491 124.372 85.4898 122.305 85.4898H107.251C108.971 75.8794 116.414 68.3415 125.899 66.6034L125.893 66.6089ZM8.39375 66.6143C17.8724 68.3621 25.3164 75.8899 27.0419 85.4898H11.9926C9.92581 85.4898 8.39416 83.9492 8.39416 81.856L8.39375 66.6143Z" fill="#030A21" />
-                            </svg>}
-                            heading={coursed?.audfees}
-                            subtext="Student Fees (AUD)"
-                        />
-                        <Tile
-                            icon={<svg width="82" height="120" viewBox="0 0 82 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="xl:h-20 md:h-16 h-12">
-                                <path d="M72.1896 14.9211H19.0052L64.7079 0.304255C66.481 -0.259184 68.2857 -0.0366519 69.8175 0.94345C71.3545 1.92829 72.1886 3.38186 72.1886 5.08172L72.1896 14.9211ZM27.059 90.7351H14.7466C14.6942 90.7351 14.6365 90.7635 14.5997 90.7967C14.563 90.8298 14.5315 90.8819 14.5315 90.9292V102.047C14.5315 102.099 14.563 102.146 14.5997 102.179C14.6365 102.217 14.6942 102.241 14.7466 102.241H27.059C27.1167 102.241 27.1692 102.222 27.2059 102.179C27.2479 102.146 27.2741 102.099 27.2741 102.047V90.9292C27.2741 90.8819 27.2531 90.8298 27.2059 90.7967C27.1692 90.7635 27.122 90.7351 27.059 90.7351ZM27.059 63.6468H14.7466C14.6942 63.6468 14.6365 63.6752 14.5997 63.7084C14.563 63.7415 14.5315 63.7936 14.5315 63.841V74.9583C14.5315 75.0104 14.563 75.0578 14.5997 75.0909C14.6365 75.1288 14.6942 75.1525 14.7466 75.1525H27.059C27.1167 75.1525 27.1692 75.1335 27.2059 75.0909C27.2479 75.0578 27.2741 75.0104 27.2741 74.9583V63.841C27.2741 63.7936 27.2531 63.7415 27.2059 63.7084C27.1692 63.6705 27.122 63.6468 27.059 63.6468ZM82 25.0107V113.774C82 117.197 78.8996 120 75.112 120H6.89844C3.10562 120 0 117.197 0 113.774V25.0107C0 21.5875 3.10562 18.7939 6.89844 18.7939H75.1067C78.9047 18.7939 82 21.5922 82 25.0107ZM31.5647 90.9291C31.5647 89.8116 31.0558 88.7984 30.2374 88.0597C29.4296 87.3211 28.3017 86.8713 27.0584 86.8713H14.746C13.5079 86.8713 12.3853 87.3211 11.5669 88.0597C10.7485 88.7984 10.2502 89.8116 10.2502 90.9291V102.046C10.2502 103.169 10.7485 104.187 11.5669 104.916C12.3853 105.654 13.5079 106.114 14.746 106.114H27.0584C28.3017 106.114 29.4295 105.654 30.2374 104.916C31.0558 104.187 31.5647 103.169 31.5647 102.046V90.9291ZM31.5647 63.8359C31.5647 62.7185 31.0558 61.7053 30.2374 60.9666C29.4296 60.228 28.3017 59.7782 27.0584 59.7782H14.746C13.5079 59.7782 12.3853 60.228 11.5669 60.9666C10.7485 61.7052 10.2502 62.7185 10.2502 63.8359V74.9533C10.2502 76.0754 10.7485 77.0934 11.5669 77.8226C12.3853 78.5612 13.5079 79.0158 14.746 79.0158H27.0584C28.3017 79.0158 29.4295 78.5565 30.2374 77.8226C31.0558 77.0935 31.5647 76.0755 31.5647 74.9533V63.8359ZM31.5647 36.7428C31.5647 35.6254 31.0558 34.6121 30.2374 33.8735C29.4296 33.1348 28.3017 32.685 27.0584 32.685H14.746C13.5079 32.685 12.3853 33.1348 11.5669 33.8735C10.7485 34.6121 10.2502 35.6253 10.2502 36.7428V47.8554C10.2502 48.9776 10.7485 49.9955 11.5669 50.7247C12.3853 51.4634 13.5079 51.9226 14.746 51.9226H27.0584C28.3017 51.9226 29.4295 51.4634 30.2374 50.7247C31.0558 49.9956 31.5647 48.9776 31.5647 47.8554V36.7428ZM55.5434 101.146C55.5434 100.076 54.5782 99.2046 53.403 99.2046H40.4769C39.2913 99.2046 38.3365 100.076 38.3365 101.146C38.3365 102.216 39.2965 103.078 40.4769 103.078H53.403C54.5834 103.078 55.5434 102.216 55.5434 101.146ZM71.7639 91.8326C71.7639 90.7625 70.8091 89.8912 69.6234 89.8912H40.4769C39.2913 89.8912 38.3365 90.7625 38.3365 91.8326C38.3365 92.9026 39.2965 93.7644 40.4769 93.7644H69.6181C70.8037 93.7644 71.7639 92.9027 71.7639 91.8326ZM40.4766 75.9854H53.4028C54.5831 75.9854 55.5432 75.1142 55.5432 74.0535C55.5432 72.9835 54.5779 72.1122 53.4028 72.1122H40.4766C39.2911 72.1122 38.3362 72.9834 38.3362 74.0535C38.3362 75.1189 39.291 75.9854 40.4766 75.9854ZM71.7639 64.7403C71.7639 63.6702 70.8091 62.799 69.6234 62.799H40.4769C39.2913 62.799 38.3365 63.6702 38.3365 64.7403C38.3365 65.8103 39.2965 66.6721 40.4769 66.6721H69.6181C70.8037 66.6721 71.7639 65.8104 71.7639 64.7403ZM40.4766 48.898H53.4028C54.5831 48.898 55.5432 48.0268 55.5432 46.9661C55.5432 45.896 54.5779 45.0248 53.4028 45.0248H40.4766C39.2911 45.0248 38.3362 45.896 38.3362 46.9661C38.3362 48.0267 39.291 48.898 40.4766 48.898ZM71.7639 37.6481C71.7639 36.578 70.8091 35.7068 69.6234 35.7068L40.4769 35.7115C39.2913 35.7115 38.3365 36.5827 38.3365 37.6528C38.3365 38.7182 39.2965 39.5847 40.4769 39.5847L69.6181 39.58C70.8037 39.58 71.7639 38.7135 71.7639 37.6481ZM27.0577 36.5544H14.7453C14.6928 36.5544 14.6351 36.5828 14.5984 36.6159C14.5617 36.6491 14.5302 36.6964 14.5302 36.7485V47.8611C14.5302 47.9132 14.5617 47.9606 14.5984 47.9937C14.6351 48.0316 14.6928 48.0553 14.7453 48.0553H27.0577C27.1154 48.0553 27.1678 48.0363 27.2045 47.9937C27.2465 47.9606 27.2727 47.9132 27.2727 47.8611V36.7485C27.2727 36.6964 27.2518 36.6491 27.2045 36.6159C27.1678 36.578 27.1206 36.5544 27.0577 36.5544Z" fill="black" />
-                            </svg>}
-                            heading={coursed?.inrfees}
-                            subtext="Student Fees (INR)"
-                        />
+                        <ChevronRight className="h-4 w-4 text-slate-300" aria-hidden="true" />
+                        <Link
+                            href={`/preview/${encodeURIComponent(category)}`}
+                            className="transition-colors hover:text-[#00A88F]"
+                        >
+                            {category}
+                        </Link>
                     </>
                 )}
-                <Tile
-                    icon={<svg width="112" height="124" viewBox="0 0 112 124" fill="none" xmlns="http://www.w3.org/2000/svg" className="xl:h-20 md:h-16 h-12">
-                        <path d="M55.9058 63.8637C72.4115 63.8637 85.8375 46.3711 85.8375 29.8908C85.8375 13.4105 72.4115 0 55.9058 0C39.4 0 25.9727 13.4105 25.9727 29.8908C25.9754 46.3697 39.4014 63.8637 55.9058 63.8637Z" fill="#030A21" />
-                        <path d="M81.3807 64.7816C86.0305 67.7981 89.2336 72.8392 89.7309 78.649C93.7053 79.5382 96.6877 83.0855 96.6877 87.3194C96.6877 92.2223 92.6928 96.2114 87.7827 96.2114C82.8727 96.2114 78.8777 92.2223 78.8777 87.3194C78.8777 83.1635 81.7534 79.6737 85.6181 78.7038C85.0455 73.3275 81.4794 68.8419 76.6214 66.9239L56.4988 85.7517L36.1105 66.6736C30.5839 68.5368 26.567 73.6736 26.3725 79.7667C27.1657 80.2263 27.8069 80.9377 28.2001 81.7995C31.1278 83.1785 33.7116 86.0814 35.6912 90.2141C36.0228 90.9104 36.0653 91.6957 35.8228 92.4125C37.0092 95.4618 37.6873 98.7942 37.6873 101.593C37.6873 105.515 37.6873 109.224 33.4061 110.176C32.9417 110.562 32.3621 110.772 31.7525 110.772H28.8906C27.4562 110.772 26.2889 109.606 26.2889 108.175L26.2917 108.073C26.3465 106.693 27.5041 105.577 28.8906 105.577H31.7511C32.0443 105.577 32.3306 105.626 32.606 105.723C32.78 105.674 32.8348 105.633 32.8348 105.633C33.1526 105.069 33.1526 102.722 33.1526 101.595C33.1526 99.3209 32.5827 96.5753 31.584 94.024C31.0647 93.7299 30.6469 93.2853 30.3893 92.7477C28.6535 89.1211 26.2958 86.7791 24.3791 86.7791C22.4187 86.7791 19.9431 89.3112 18.2169 93.0773C17.9347 93.6902 17.4401 94.1909 16.8304 94.4891C15.9276 96.931 15.4317 99.444 15.4317 101.593C15.4317 102.54 15.4317 105.053 15.7947 105.642C15.7988 105.642 15.8797 105.692 16.1071 105.748C16.403 105.634 16.7208 105.575 17.0387 105.575H19.9047C21.2418 105.575 22.3557 106.592 22.4913 107.911L22.5064 108.072C22.5064 109.606 21.3391 110.772 19.9061 110.772H17.0401C16.4715 110.772 15.9221 110.584 15.47 110.238C13.8329 109.93 12.6793 109.209 11.9491 108.035C11.0641 106.616 10.9025 104.753 10.9025 101.593C10.9025 98.8202 11.5436 95.6287 12.7081 92.5794C12.5369 91.9269 12.5944 91.2456 12.878 90.6314C14.0918 87.9829 15.6344 85.7148 17.3387 84.0745C18.2758 83.173 19.2827 82.448 20.3363 81.9186C20.7336 80.9938 21.4213 80.2359 22.2639 79.7558C22.4228 73.4219 25.793 67.8829 30.8154 64.6913C13.1602 68.7776 0 84.5615 0 103.43C0 114.303 25.0299 123.12 55.907 123.12C86.7826 123.12 111.814 114.303 111.814 103.43C111.814 84.6983 98.8428 69.0033 81.3807 64.7816Z" fill="#030A21" />
-                        <path d="M87.7819 91.4235C90.0518 91.4235 91.8919 89.586 91.8919 87.3195C91.8919 85.0529 90.0518 83.2155 87.7819 83.2155C85.512 83.2155 83.6719 85.0529 83.6719 87.3195C83.6719 89.586 85.512 91.4235 87.7819 91.4235Z" fill="#030A21" />
-                    </svg>}
-                    heading={coursed?.students}
-                    subtext="Students Enrolled"
-                />
-                <Tile
-                    icon={<svg width="82" height="120" viewBox="0 0 82 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="xl:h-20 md:h-16 h-12">
-                        <path d="M72.1896 14.9211H19.0052L64.7079 0.304255C66.481 -0.259184 68.2857 -0.0366519 69.8175 0.94345C71.3545 1.92829 72.1886 3.38186 72.1886 5.08172L72.1896 14.9211ZM27.059 90.7351H14.7466C14.6942 90.7351 14.6365 90.7635 14.5997 90.7967C14.563 90.8298 14.5315 90.8819 14.5315 90.9292V102.047C14.5315 102.099 14.563 102.146 14.5997 102.179C14.6365 102.217 14.6942 102.241 14.7466 102.241H27.059C27.1167 102.241 27.1692 102.222 27.2059 102.179C27.2479 102.146 27.2741 102.099 27.2741 102.047V90.9292C27.2741 90.8819 27.2531 90.8298 27.2059 90.7967C27.1692 90.7635 27.122 90.7351 27.059 90.7351ZM27.059 63.6468H14.7466C14.6942 63.6468 14.6365 63.6752 14.5997 63.7084C14.563 63.7415 14.5315 63.7936 14.5315 63.841V74.9583C14.5315 75.0104 14.563 75.0578 14.5997 75.0909C14.6365 75.1288 14.6942 75.1525 14.7466 75.1525H27.059C27.1167 75.1525 27.1692 75.1335 27.2059 75.0909C27.2479 75.0578 27.2741 75.0104 27.2741 74.9583V63.841C27.2741 63.7936 27.2531 63.7415 27.2059 63.7084C27.1692 63.6705 27.122 63.6468 27.059 63.6468ZM82 25.0107V113.774C82 117.197 78.8996 120 75.112 120H6.89844C3.10562 120 0 117.197 0 113.774V25.0107C0 21.5875 3.10562 18.7939 6.89844 18.7939H75.1067C78.9047 18.7939 82 21.5922 82 25.0107ZM31.5647 90.9291C31.5647 89.8116 31.0558 88.7984 30.2374 88.0597C29.4296 87.3211 28.3017 86.8713 27.0584 86.8713H14.746C13.5079 86.8713 12.3853 87.3211 11.5669 88.0597C10.7485 88.7984 10.2502 89.8116 10.2502 90.9291V102.046C10.2502 103.169 10.7485 104.187 11.5669 104.916C12.3853 105.654 13.5079 106.114 14.746 106.114H27.0584C28.3017 106.114 29.4295 105.654 30.2374 104.916C31.0558 104.187 31.5647 103.169 31.5647 102.046V90.9291ZM31.5647 63.8359C31.5647 62.7185 31.0558 61.7053 30.2374 60.9666C29.4296 60.228 28.3017 59.7782 27.0584 59.7782H14.746C13.5079 59.7782 12.3853 60.228 11.5669 60.9666C10.7485 61.7052 10.2502 62.7185 10.2502 63.8359V74.9533C10.2502 76.0754 10.7485 77.0934 11.5669 77.8226C12.3853 78.5612 13.5079 79.0158 14.746 79.0158H27.0584C28.3017 79.0158 29.4295 78.5565 30.2374 77.8226C31.0558 77.0935 31.5647 76.0755 31.5647 74.9533V63.8359ZM31.5647 36.7428C31.5647 35.6254 31.0558 34.6121 30.2374 33.8735C29.4296 33.1348 28.3017 32.685 27.0584 32.685H14.746C13.5079 32.685 12.3853 33.1348 11.5669 33.8735C10.7485 34.6121 10.2502 35.6253 10.2502 36.7428V47.8554C10.2502 48.9776 10.7485 49.9955 11.5669 50.7247C12.3853 51.4634 13.5079 51.9226 14.746 51.9226H27.0584C28.3017 51.9226 29.4295 51.4634 30.2374 50.7247C31.0558 49.9956 31.5647 48.9776 31.5647 47.8554V36.7428ZM55.5434 101.146C55.5434 100.076 54.5782 99.2046 53.403 99.2046H40.4769C39.2913 99.2046 38.3365 100.076 38.3365 101.146C38.3365 102.216 39.2965 103.078 40.4769 103.078H53.403C54.5834 103.078 55.5434 102.216 55.5434 101.146ZM71.7639 91.8326C71.7639 90.7625 70.8091 89.8912 69.6234 89.8912H40.4769C39.2913 89.8912 38.3365 90.7625 38.3365 91.8326C38.3365 92.9026 39.2965 93.7644 40.4769 93.7644H69.6181C70.8037 93.7644 71.7639 92.9027 71.7639 91.8326ZM40.4766 75.9854H53.4028C54.5831 75.9854 55.5432 75.1142 55.5432 74.0535C55.5432 72.9835 54.5779 72.1122 53.4028 72.1122H40.4766C39.2911 72.1122 38.3362 72.9834 38.3362 74.0535C38.3362 75.1189 39.291 75.9854 40.4766 75.9854ZM71.7639 64.7403C71.7639 63.6702 70.8091 62.799 69.6234 62.799H40.4769C39.2913 62.799 38.3365 63.6702 38.3365 64.7403C38.3365 65.8103 39.2965 66.6721 40.4769 66.6721H69.6181C70.8037 66.6721 71.7639 65.8104 71.7639 64.7403ZM40.4766 48.898H53.4028C54.5831 48.898 55.5432 48.0268 55.5432 46.9661C55.5432 45.896 54.5779 45.0248 53.4028 45.0248H40.4766C39.2911 45.0248 38.3362 45.896 38.3362 46.9661C38.3362 48.0267 39.291 48.898 40.4766 48.898ZM71.7639 37.6481C71.7639 36.578 70.8091 35.7068 69.6234 35.7068L40.4769 35.7115C39.2913 35.7115 38.3365 36.5827 38.3365 37.6528C38.3365 38.7182 39.2965 39.5847 40.4769 39.5847L69.6181 39.58C70.8037 39.58 71.7639 38.7135 71.7639 37.6481ZM27.0577 36.5544H14.7453C14.6928 36.5544 14.6351 36.5828 14.5984 36.6159C14.5617 36.6491 14.5302 36.6964 14.5302 36.7485V47.8611C14.5302 47.9132 14.5617 47.9606 14.5984 47.9937C14.6351 48.0316 14.6928 48.0553 14.7453 48.0553H27.0577C27.1154 48.0553 27.1678 48.0363 27.2045 47.9937C27.2465 47.9606 27.2727 47.9132 27.2727 47.8611V36.7485C27.2727 36.6964 27.2518 36.6491 27.2045 36.6159C27.1678 36.578 27.1206 36.5544 27.0577 36.5544Z" fill="black" />
-                    </svg>}
-                    heading={coursed?.duration}
-                    subtext="Course Duration"
-                />
+                <ChevronRight className="h-4 w-4 text-slate-300" aria-hidden="true" />
+                <span className="line-clamp-1 text-slate-800">{coursed?.name}</span>
+            </nav>
 
-                <Tile
-                    icon={<svg width="82" height="120" viewBox="0 0 82 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="xl:h-20 md:h-16 h-12">
-                        <path d="M72.1896 14.9211H19.0052L64.7079 0.304255C66.481 -0.259184 68.2857 -0.0366519 69.8175 0.94345C71.3545 1.92829 72.1886 3.38186 72.1886 5.08172L72.1896 14.9211ZM27.059 90.7351H14.7466C14.6942 90.7351 14.6365 90.7635 14.5997 90.7967C14.563 90.8298 14.5315 90.8819 14.5315 90.9292V102.047C14.5315 102.099 14.563 102.146 14.5997 102.179C14.6365 102.217 14.6942 102.241 14.7466 102.241H27.059C27.1167 102.241 27.1692 102.222 27.2059 102.179C27.2479 102.146 27.2741 102.099 27.2741 102.047V90.9292C27.2741 90.8819 27.2531 90.8298 27.2059 90.7967C27.1692 90.7635 27.122 90.7351 27.059 90.7351ZM27.059 63.6468H14.7466C14.6942 63.6468 14.6365 63.6752 14.5997 63.7084C14.563 63.7415 14.5315 63.7936 14.5315 63.841V74.9583C14.5315 75.0104 14.563 75.0578 14.5997 75.0909C14.6365 75.1288 14.6942 75.1525 14.7466 75.1525H27.059C27.1167 75.1525 27.1692 75.1335 27.2059 75.0909C27.2479 75.0578 27.2741 75.0104 27.2741 74.9583V63.841C27.2741 63.7936 27.2531 63.7415 27.2059 63.7084C27.1692 63.6705 27.122 63.6468 27.059 63.6468ZM82 25.0107V113.774C82 117.197 78.8996 120 75.112 120H6.89844C3.10562 120 0 117.197 0 113.774V25.0107C0 21.5875 3.10562 18.7939 6.89844 18.7939H75.1067C78.9047 18.7939 82 21.5922 82 25.0107ZM31.5647 90.9291C31.5647 89.8116 31.0558 88.7984 30.2374 88.0597C29.4296 87.3211 28.3017 86.8713 27.0584 86.8713H14.746C13.5079 86.8713 12.3853 87.3211 11.5669 88.0597C10.7485 88.7984 10.2502 89.8116 10.2502 90.9291V102.046C10.2502 103.169 10.7485 104.187 11.5669 104.916C12.3853 105.654 13.5079 106.114 14.746 106.114H27.0584C28.3017 106.114 29.4295 105.654 30.2374 104.916C31.0558 104.187 31.5647 103.169 31.5647 102.046V90.9291ZM31.5647 63.8359C31.5647 62.7185 31.0558 61.7053 30.2374 60.9666C29.4296 60.228 28.3017 59.7782 27.0584 59.7782H14.746C13.5079 59.7782 12.3853 60.228 11.5669 60.9666C10.7485 61.7052 10.2502 62.7185 10.2502 63.8359V74.9533C10.2502 76.0754 10.7485 77.0934 11.5669 77.8226C12.3853 78.5612 13.5079 79.0158 14.746 79.0158H27.0584C28.3017 79.0158 29.4295 78.5565 30.2374 77.8226C31.0558 77.0935 31.5647 76.0755 31.5647 74.9533V63.8359ZM31.5647 36.7428C31.5647 35.6254 31.0558 34.6121 30.2374 33.8735C29.4296 33.1348 28.3017 32.685 27.0584 32.685H14.746C13.5079 32.685 12.3853 33.1348 11.5669 33.8735C10.7485 34.6121 10.2502 35.6253 10.2502 36.7428V47.8554C10.2502 48.9776 10.7485 49.9955 11.5669 50.7247C12.3853 51.4634 13.5079 51.9226 14.746 51.9226H27.0584C28.3017 51.9226 29.4295 51.4634 30.2374 50.7247C31.0558 49.9956 31.5647 48.9776 31.5647 47.8554V36.7428ZM55.5434 101.146C55.5434 100.076 54.5782 99.2046 53.403 99.2046H40.4769C39.2913 99.2046 38.3365 100.076 38.3365 101.146C38.3365 102.216 39.2965 103.078 40.4769 103.078H53.403C54.5834 103.078 55.5434 102.216 55.5434 101.146ZM71.7639 91.8326C71.7639 90.7625 70.8091 89.8912 69.6234 89.8912H40.4769C39.2913 89.8912 38.3365 90.7625 38.3365 91.8326C38.3365 92.9026 39.2965 93.7644 40.4769 93.7644H69.6181C70.8037 93.7644 71.7639 92.9027 71.7639 91.8326ZM40.4766 75.9854H53.4028C54.5831 75.9854 55.5432 75.1142 55.5432 74.0535C55.5432 72.9835 54.5779 72.1122 53.4028 72.1122H40.4766C39.2911 72.1122 38.3362 72.9834 38.3362 74.0535C38.3362 75.1189 39.291 75.9854 40.4766 75.9854ZM71.7639 64.7403C71.7639 63.6702 70.8091 62.799 69.6234 62.799H40.4769C39.2913 62.799 38.3365 63.6702 38.3365 64.7403C38.3365 65.8103 39.2965 66.6721 40.4769 66.6721H69.6181C70.8037 66.6721 71.7639 65.8104 71.7639 64.7403ZM40.4766 48.898H53.4028C54.5831 48.898 55.5432 48.0268 55.5432 46.9661C55.5432 45.896 54.5779 45.0248 53.4028 45.0248H40.4766C39.2911 45.0248 38.3362 45.896 38.3362 46.9661C38.3362 48.0267 39.291 48.898 40.4766 48.898ZM71.7639 37.6481C71.7639 36.578 70.8091 35.7068 69.6234 35.7068L40.4769 35.7115C39.2913 35.7115 38.3365 36.5827 38.3365 37.6528C38.3365 38.7182 39.2965 39.5847 40.4769 39.5847L69.6181 39.58C70.8037 39.58 71.7639 38.7135 71.7639 37.6481ZM27.0577 36.5544H14.7453C14.6928 36.5544 14.6351 36.5828 14.5984 36.6159C14.5617 36.6491 14.5302 36.6964 14.5302 36.7485V47.8611C14.5302 47.9132 14.5617 47.9606 14.5984 47.9937C14.6351 48.0316 14.6928 48.0553 14.7453 48.0553H27.0577C27.1154 48.0553 27.1678 48.0363 27.2045 47.9937C27.2465 47.9606 27.2727 47.9132 27.2727 47.8611V36.7485C27.2727 36.6964 27.2518 36.6491 27.2045 36.6159C27.1678 36.578 27.1206 36.5544 27.0577 36.5544Z" fill="black" />
-                    </svg>}
-                    heading="Brochure"
-                    link={coursed?.brochureLink}
-                />
-            </div>
-        </div>
+            {/* Hero */}
+            <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                <div className="flex flex-col lg:col-span-6">
+                    <div className="mb-5 inline-flex items-center gap-2 self-start rounded-full border border-[#00D9B7]/40 bg-[#E6F8F5] px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#00A88F]">
+                        <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                        <span>{[coursed?.location, category].filter(Boolean).join(" · ") || "Course"}</span>
+                    </div>
+
+                    <h1 className="mb-4 text-3xl font-extrabold leading-[1.15] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[44px]">
+                        {coursed?.name}
+                    </h1>
+
+                    {heroSummary && (
+                        <p className="mb-8 max-w-xl text-base font-medium leading-relaxed text-slate-600 sm:text-lg">
+                            {heroSummary}
+                        </p>
+                    )}
+
+                    <div className="mb-8 flex flex-wrap items-center gap-4">
+                        {brochureUrl ? (
+                            <a
+                                href={brochureUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center gap-2.5 rounded-xl bg-[#00D9B7] px-6 py-3.5 text-sm font-bold text-[#030A21] shadow-md shadow-[#00D9B7]/25 transition-all hover:-translate-y-0.5 hover:bg-[#00C4A7] sm:text-base"
+                            >
+                                <Download className="h-4 w-4" aria-hidden="true" />
+                                Download Brochure
+                            </a>
+                        ) : null}
+                        {category && (
+                            <Link
+                                href={`/preview/${encodeURIComponent(category)}`}
+                                className="rounded-xl border-2 border-[#00D9B7] px-6 py-3 text-sm font-bold text-[#00A88F] transition-all hover:bg-[#00D9B7]/10 sm:text-base"
+                            >
+                                More {category} Courses
+                            </Link>
+                        )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 border-t border-slate-200/80 pt-4 text-xs font-semibold text-slate-600 sm:gap-4 sm:text-sm">
+                        {coursed?.duration && (
+                            <div className="flex items-center gap-2">
+                                <Clock className="h-4 w-4 text-[#00D9B7]" aria-hidden="true" />
+                                <strong className="font-bold text-slate-900">{coursed.duration}</strong>
+                            </div>
+                        )}
+                        {coursed?.students && (
+                            <>
+                                <span className="font-bold text-slate-300">•</span>
+                                <div className="flex items-center gap-2">
+                                    <Users className="h-4 w-4 text-[#00D9B7]" aria-hidden="true" />
+                                    <span>
+                                        <strong className="font-bold text-slate-900">{coursed.students}</strong> students enrolled
+                                    </span>
+                                </div>
+                            </>
+                        )}
+                        {coursed?.location && (
+                            <>
+                                <span className="font-bold text-slate-300">•</span>
+                                <div className="flex items-center gap-2">
+                                    <MapPin className="h-4 w-4 text-[#00D9B7]" aria-hidden="true" />
+                                    <strong className="font-bold text-slate-900">{coursed.location}</strong>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
+
+                {/* Media */}
+                <div className="relative lg:col-span-6">
+                    <div className="absolute inset-0 scale-105 -rotate-1 rounded-3xl bg-gradient-to-tr from-[#E6F8F5]/80 via-[#F0FDFB] to-[#E6F3FF]/70" aria-hidden="true" />
+                    <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl">
+                        {showImage ? (
+                            <div className="relative aspect-[3/2]">
+                                <Image
+                                    src={formattedBrochureImg}
+                                    alt={coursed?.name || "Course image"}
+                                    fill
+                                    priority
+                                    sizes="(min-width: 1024px) 600px, 100vw"
+                                    unoptimized={!shouldOptimizeImage(formattedBrochureImg)}
+                                    className="object-cover"
+                                />
+                            </div>
+                        ) : (
+                            <div className="relative aspect-video">
+                                <iframe
+                                    src={embedUrl}
+                                    title={`${coursed?.name || "Course"} video`}
+                                    className="absolute inset-0 h-full w-full"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen
+                                />
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </section>
+
+            {/* Key facts */}
+            {factCards.length > 0 && (
+                <section className={`mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 ${factCards.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+                    {factCards.map(({ icon: Icon, label, value }) => (
+                        <div
+                            key={label}
+                            className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00D9B7]/50 hover:shadow-md"
+                        >
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E6F8F5] text-[#00A88F]">
+                                <Icon className="h-5 w-5" aria-hidden="true" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{label}</p>
+                                <p className="mt-0.5 truncate text-base font-bold text-[#0F172A]">{value}</p>
+                            </div>
+                        </div>
+                    ))}
+                </section>
+            )}
+
+            {/* About + at a glance */}
+            <section className="mt-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 lg:col-span-8">
+                    <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">About this course</h2>
+                    <div className="mt-3 h-1 w-12 rounded-full bg-[#00D9B7]" aria-hidden="true" />
+                    <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-slate-600">
+                        {descriptionText}
+                    </p>
+                </div>
+
+                <aside className="overflow-hidden rounded-2xl border border-slate-700/50 bg-gradient-to-br from-[#16273D] via-[#121F33] to-[#0E1726] shadow-xl lg:sticky lg:top-28 lg:col-span-4">
+                    <div className="p-6">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[#00D9B7]">Course at a glance</p>
+                        <h3 className="mt-2 text-lg font-bold leading-snug text-white">{coursed?.name}</h3>
+                        <dl className="mt-5 divide-y divide-slate-700/60">
+                            {glanceRows.map((row) => (
+                                <div key={row.label} className="flex items-center justify-between gap-4 py-3 text-sm">
+                                    <dt className="text-slate-400">{row.label}</dt>
+                                    <dd className="text-right font-semibold text-slate-100">{row.value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-t border-slate-800/80 bg-[#0A111C]/90 px-6 py-4">
+                        <span className="truncate rounded-lg bg-[#00D9B7] px-3 py-1 text-xs font-extrabold text-[#030A21] shadow-md shadow-[#00D9B7]/25">
+                            {headlineFee || "Fees on request"}
+                        </span>
+                        {brochureUrl ? (
+                            <a
+                                href={brochureUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group flex shrink-0 items-center gap-1 text-sm font-medium text-slate-200 transition-colors hover:text-white"
+                            >
+                                Brochure
+                                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                            </a>
+                        ) : null}
+                    </div>
+                </aside>
+            </section>
+
+            {/* CTA banner */}
+            <section className="mt-14 overflow-hidden rounded-2xl border border-slate-700/50 bg-gradient-to-br from-[#16273D] via-[#121F33] to-[#0E1726] px-6 py-10 shadow-xl sm:px-10 sm:py-12">
+                <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="max-w-2xl">
+                        <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                            Your Success Story Could Be{" "}
+                            <span className="bg-gradient-to-r from-[#00D9B7] via-[#00C4A7] to-[#00A88F] bg-clip-text text-transparent">
+                                Next.
+                            </span>
+                        </h2>
+                        <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                            See how healthcare professionals trained with Academically cleared their exams and built careers abroad.
+                        </p>
+                    </div>
+                    <a
+                        href="https://academically.com/success-stories/"
+                        className="flex shrink-0 items-center gap-2.5 self-start rounded-xl bg-[#00D9B7] px-6 py-3.5 text-sm font-bold text-[#030A21] shadow-md shadow-[#00D9B7]/25 transition-all hover:-translate-y-0.5 hover:bg-[#00C4A7] sm:text-base lg:self-auto"
+                    >
+                        Read Success Stories
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                </div>
+            </section>
+        </>
     );
 }
 

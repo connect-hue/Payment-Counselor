@@ -1,6 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   outputFileTracingRoot: __dirname,
+  // Placements now live on the main site; send old links and bookmarks there.
+  async redirects() {
+    return [
+      {
+        source: "/placements",
+        destination: "https://academically.com/success-stories/",
+        permanent: false,
+      },
+    ];
+  },
   images: {
     // Keep in sync with shouldOptimizeImage() in src/utils/imageHelpers.js
     remotePatterns: [
