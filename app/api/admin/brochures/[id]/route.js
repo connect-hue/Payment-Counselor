@@ -4,6 +4,7 @@ import Brochure from "@/src/models/Brochure";
 import { uploadToS3, deleteFromS3 } from "@/src/utils/s3Helpers";
 import { generateUniqueBrochureSlug } from "@/src/utils/slugify";
 import { requireAdmin } from "@/src/utils/auth";
+import { revalidatePublicPages } from "@/src/utils/revalidate";
 
 export const dynamic = "force-dynamic";
 
@@ -124,6 +125,7 @@ export async function PATCH(request, { params }) {
 
     const updated = await Brochure.findByIdAndUpdate(id, { $set: data }, { new: true, runValidators: true });
 
+    revalidatePublicPages();
     return NextResponse.json(updated, { status: 200 });
   } catch (error) {
     console.error("Admin Brochure PATCH Error:", error);
@@ -181,6 +183,7 @@ export async function DELETE(request, { params }) {
 
     await Brochure.findByIdAndDelete(id);
 
+    revalidatePublicPages();
     return NextResponse.json({ message: "Brochure deleted successfully." }, { status: 200 });
   } catch (error) {
     console.error("Admin Brochure DELETE Error:", error);

@@ -38,7 +38,7 @@ const AdminNav = ({ admin, title = "Admin Panel", subtitle = "" }) => {
             <div className="border-l border-gray-300 pl-3">
               <h1
                 className="text-lg sm:text-xl font-bold text-[#030A21]"
-                style={{ fontFamily: "'Poppins', sans-serif" }}
+                style={{ fontFamily: "var(--font-poppins), sans-serif" }}
               >
                 {title}
               </h1>

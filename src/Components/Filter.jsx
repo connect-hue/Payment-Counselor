@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useParams, usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import SearchBar from "./SearchBar";
@@ -518,6 +518,20 @@ const coursesObject = {
   ]
 };
 
+// Reads ?filter= from the URL. Kept in its own component behind <Suspense> so that
+// useSearchParams() does not stop the whole course grid from rendering on the server.
+const FilterUrlSync = ({ onFilterChange }) => {
+  const filterFromUrl = useSearchParams().get("filter");
+
+  useEffect(() => {
+    onFilterChange(
+      filterFromUrl && filterData.some((f) => f.name === filterFromUrl) ? filterFromUrl : "All"
+    );
+  }, [filterFromUrl, onFilterChange]);
+
+  return null;
+};
+
 const Filter = ({
   initialShowFees = true,
   initialCourses = null,
@@ -602,11 +616,9 @@ const Filter = ({
   const courses = apiCourses !== null ? apiCourses : fetchFailed ? fallbackCourses : [];
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const filterFromUrl = searchParams.get('filter');
-  const [selectedFilter, setSelectedFilter] = useState(() =>
-    filterFromUrl && filterData.some((f) => f.name === filterFromUrl) ? filterFromUrl : "All"
-  );
+  // Starts at "All" so the course grid can be rendered on the server and cached;
+  // <FilterUrlSync> applies ?filter= from the URL once the page is in the browser.
+  const [selectedFilter, setSelectedFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
   // 🔍 Function to filter by location
@@ -637,25 +649,22 @@ const Filter = ({
   const handleFilterClick = (filterName) => {
     setSelectedFilter(filterName);
 
-    const newSearchParams = new URLSearchParams(searchParams.toString());
+    const newSearchParams = new URLSearchParams(window.location.search);
     if (filterName !== "All") {
       newSearchParams.set('filter', filterName);
     } else {
       newSearchParams.delete('filter');
     }
 
-    router.replace(`${pathname}?${newSearchParams.toString()}`);
+    const query = newSearchParams.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   };
 
-  useEffect(() => {
-    if (filterFromUrl && filterData.some(f => f.name === filterFromUrl)) {
-      setSelectedFilter(filterFromUrl);
-    } else {
-      setSelectedFilter("All");
-    }
-  }, [filterFromUrl]);
   return (
     <>
+      <Suspense fallback={null}>
+        <FilterUrlSync onFilterChange={setSelectedFilter} />
+      </Suspense>
       <h1 className="text-2xl mt-24 font-bold px-4"></h1>
       {loading ? (
         <div className="min-h-[60vh] flex flex-col items-center justify-center p-8">
@@ -685,7 +694,7 @@ const Filter = ({
           {courses.length > 1 && (
             <div
               className="flex-wrap justify-center gap-2 sm:gap-4 mt-8 flex mx-6"
-              style={{ fontFamily: "Poppins, sans-serif" }}
+              style={{ fontFamily: "var(--font-poppins), sans-serif" }}
             >
               {filterData.map((filter) => (
                 <button

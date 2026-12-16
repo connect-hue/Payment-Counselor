@@ -339,7 +339,7 @@ const PlacementCard = ({ placement, onPreview }) => {
     <div 
       className="bg-gradient-to-br from-[#16273D] via-[#121F33] to-[#0E1726] rounded-2xl overflow-hidden border border-slate-700/50 shadow-xl hover:shadow-2xl hover:border-purple-500/50 transition-all duration-300 flex flex-col justify-between group cursor-pointer h-full relative"
       onClick={() => onPreview(placement)}
-      style={{ fontFamily: "'Poppins', sans-serif" }}
+      style={{ fontFamily: "var(--font-poppins), sans-serif" }}
     >
       {/* Top Main Section */}
       <div className="p-4 sm:p-4.5 pt-4 pb-3 flex flex-row items-stretch justify-between gap-2 flex-grow relative min-h-[195px]">
@@ -426,6 +426,8 @@ const PlacementsPage = ({ initialPlacements = [] }) => {
   useEffect(() => {
     if (initialPlacements && initialPlacements.length > 0) {
       setPlacements(initialPlacements);
+      // Server already rendered fresh data; skip the duplicate API round-trip.
+      return;
     }
     
     // Fetch real-time database placements from API
@@ -501,7 +503,7 @@ const PlacementsPage = ({ initialPlacements = [] }) => {
   return (
     <main 
       className="min-h-screen pt-20 sm:pt-24 pb-16 px-4 sm:px-8 lg:px-12 bg-gradient-to-b from-[#F0FDFB]/70 via-[#F8FAFC] to-[#F8FAFC] text-slate-900 overflow-x-hidden relative"
-      style={{ fontFamily: "'Poppins', sans-serif" }}
+      style={{ fontFamily: "var(--font-poppins), sans-serif" }}
     >
       <div className="max-w-7xl mx-auto relative z-10">
         {/* HERO PLACEMENT HEADER SECTION (Matching uploaded photo) */}

@@ -5,6 +5,7 @@ import { uploadToS3, deleteFromS3 } from "@/src/utils/s3Helpers";
 import { generateUniqueBrochureSlug } from "@/src/utils/slugify";
 import { requireAdmin } from "@/src/utils/auth";
 import { ensureBrochuresSeeded } from "@/src/data/defaultBrochures";
+import { revalidatePublicPages } from "@/src/utils/revalidate";
 
 export const dynamic = "force-dynamic";
 
@@ -182,6 +183,7 @@ export async function POST(request) {
 
     await brochure.save();
 
+    revalidatePublicPages();
     return NextResponse.json(brochure, { status: 201 });
   } catch (error) {
     console.error("Admin Brochure Create Error:", error);

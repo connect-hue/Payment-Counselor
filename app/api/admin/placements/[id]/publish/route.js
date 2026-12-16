@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import connectDB from "@/src/utils/db";
 import Placement from "@/src/models/Placement";
 import { requireAdmin } from "@/src/utils/auth";
+import { revalidatePublicPages } from "@/src/utils/revalidate";
 
 export async function PATCH(request, { params }) {
   try {
@@ -33,6 +34,7 @@ export async function PATCH(request, { params }) {
       return NextResponse.json({ message: "Placement not found." }, { status: 404 });
     }
 
+    revalidatePublicPages();
     return NextResponse.json(placement, { status: 200 });
   } catch (error) {
     return NextResponse.json(

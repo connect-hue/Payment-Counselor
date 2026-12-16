@@ -2,7 +2,7 @@ import connectDB from "@/src/utils/db";
 import Placement from "@/src/models/Placement";
 import PlacementsPage from "@/src/views/PlacementsPage";
 
-export const revalidate = 10;
+export const revalidate = 300;
 
 async function getPlacements() {
   try {

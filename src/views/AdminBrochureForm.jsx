@@ -302,7 +302,7 @@ const AdminBrochureForm = () => {
               </svg>
             </button>
             <div>
-              <h2 className="text-2xl font-bold text-[#030A21]" style={{ fontFamily: "'Poppins', sans-serif" }}>
+              <h2 className="text-2xl font-bold text-[#030A21]" style={{ fontFamily: "var(--font-poppins), sans-serif" }}>
                 {isEditMode ? "Edit / Replace Brochure" : "Create New Brochure"}
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">

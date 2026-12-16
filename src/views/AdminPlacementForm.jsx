@@ -201,7 +201,7 @@ const AdminPlacementForm = () => {
         <div className="bg-white border border-gray-100 rounded-xl shadow-sm p-6 sm:p-8">
           <h1
             className="text-2xl font-bold text-[#030A21] mb-2"
-            style={{ fontFamily: "'Poppins', sans-serif" }}
+            style={{ fontFamily: "var(--font-poppins), sans-serif" }}
           >
             {isEditMode ? "Edit Placement Record" : "Add New Placement Record"}
           </h1>
@@ -525,25 +525,25 @@ const AdminPlacementForm = () => {
                 <div className="flex-1 mt-2 sm:mt-0">
                   <h2
                     className="text-2xl font-bold text-[#030A21]"
-                    style={{ fontFamily: "'Poppins', sans-serif" }}
+                    style={{ fontFamily: "var(--font-poppins), sans-serif" }}
                   >
                     {name || "Candidate Name"}
                   </h2>
                   <p
                     className="text-sm font-semibold text-[#00D9B7] uppercase tracking-wide mt-1"
-                    style={{ fontFamily: "'Poppins', sans-serif" }}
+                    style={{ fontFamily: "var(--font-poppins), sans-serif" }}
                   >
                     {role || "Candidate Role"}
                   </p>
                   <p
                     className="text-sm text-gray-500 mt-0.5"
-                    style={{ fontFamily: "'Poppins', sans-serif" }}
+                    style={{ fontFamily: "var(--font-poppins), sans-serif" }}
                   >
                     {qualification || "Candidate Qualification"}
                   </p>
                   <div
                     className="mt-3 inline-block rounded-md bg-[#F7DD4B]/20 px-3 py-1 text-sm font-bold text-[#17264B]"
-                    style={{ fontFamily: "'Poppins', sans-serif" }}
+                    style={{ fontFamily: "var(--font-poppins), sans-serif" }}
                   >
                     {packages.filter(Boolean).join(" & ") || "No package"}
                   </div>

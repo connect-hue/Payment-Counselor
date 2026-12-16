@@ -4,7 +4,13 @@ import Brochure from "@/src/models/Brochure";
 import { ensureBrochuresSeeded } from "@/src/data/defaultBrochures";
 import { getSiteSettings } from "@/src/utils/siteSettings";
 
-export const dynamic = "force-dynamic";
+// Cached (ISR): served instantly, refreshed in the background and on admin changes.
+export const revalidate = 300;
+
+// No pages built ahead of time: each one renders on its first visit, then is cached.
+export async function generateStaticParams() {
+  return [];
+}
 
 function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

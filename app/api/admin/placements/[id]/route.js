@@ -4,6 +4,7 @@ import Placement from "@/src/models/Placement";
 import { uploadToS3, deleteFromS3 } from "@/src/utils/s3Helpers";
 import { generateUniqueSlug } from "@/src/utils/slugify";
 import { requireAdmin } from "@/src/utils/auth";
+import { revalidatePublicPages } from "@/src/utils/revalidate";
 
 export async function GET(request, { params }) {
   try {
@@ -126,6 +127,7 @@ export async function PATCH(request, { params }) {
       }
     }
 
+    revalidatePublicPages();
     return NextResponse.json(placement, { status: 200 });
   } catch (error) {
     // DB failed: rollback new S3 image if uploaded
@@ -167,6 +169,7 @@ export async function DELETE(request, { params }) {
     // 2. Delete MongoDB record
     await Placement.findByIdAndDelete(id);
 
+    revalidatePublicPages();
     return NextResponse.json(
       { message: `Placement for ${placement.name} deleted successfully.` },
       { status: 200 }

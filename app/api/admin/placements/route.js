@@ -4,6 +4,7 @@ import Placement from "@/src/models/Placement";
 import { uploadToS3, deleteFromS3 } from "@/src/utils/s3Helpers";
 import { generateUniqueSlug } from "@/src/utils/slugify";
 import { requireAdmin } from "@/src/utils/auth";
+import { revalidatePublicPages } from "@/src/utils/revalidate";
 
 export async function GET(request) {
   try {
@@ -137,6 +138,7 @@ export async function POST(request) {
     });
 
     await placement.save();
+    revalidatePublicPages();
     return NextResponse.json(placement, { status: 201 });
   } catch (error) {
     if (uploadedS3Info && uploadedS3Info.imageKey) {

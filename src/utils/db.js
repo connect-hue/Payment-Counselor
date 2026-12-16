@@ -1,9 +1,16 @@
 import dns from "dns";
 import mongoose from "mongoose";
 
-try {
-  dns.setServers(["8.8.8.8", "8.8.4.4"]);
-} catch (err) {}
+// Local-network workaround: some ISPs/routers fail MongoDB SRV lookups, so in
+// development we resolve through Google DNS by hand. Production hosts resolve
+// SRV records fine, and skipping this saves time on every cold start.
+const USE_DNS_WORKAROUND = process.env.NODE_ENV !== "production";
+
+if (USE_DNS_WORKAROUND) {
+  try {
+    dns.setServers(["8.8.8.8", "8.8.4.4"]);
+  } catch (err) {}
+}
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -18,7 +25,7 @@ if (!cached) {
 }
 
 async function resolveSrvConnectionString(uri) {
-  if (!uri.startsWith("mongodb+srv://")) return uri;
+  if (!USE_DNS_WORKAROUND || !uri.startsWith("mongodb+srv://")) return uri;
 
   try {
     dns.setServers(["8.8.8.8", "8.8.4.4"]);

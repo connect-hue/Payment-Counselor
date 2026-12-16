@@ -3,7 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { formatS3Url } from "../utils/s3Helpers";
+import { shouldOptimizeImage } from "../utils/imageHelpers";
 
 function CourseDetailsPage({
     initialShowFees = true,
@@ -590,10 +592,10 @@ function CourseDetailsPage({
     if (unavailable || !coursed) {
         return (
             <div className="min-h-[70vh] flex flex-col items-center justify-center mt-16 p-8 text-center">
-                <h1 className="text-2xl font-bold text-[#030A21] mb-2" style={{ fontFamily: "Poppins, sans-serif" }}>
+                <h1 className="text-2xl font-bold text-[#030A21] mb-2" style={{ fontFamily: "var(--font-poppins), sans-serif" }}>
                     Brochure Not Available
                 </h1>
-                <p className="text-sm text-gray-500 mb-6 max-w-md" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <p className="text-sm text-gray-500 mb-6 max-w-md" style={{ fontFamily: "var(--font-outfit), sans-serif" }}>
                     This course brochure is currently unpublished or could not be found.
                 </p>
                 <Link
@@ -676,10 +678,10 @@ function CourseDetailsPage({
     if (unavailable || !coursed) {
         return (
             <div className="min-h-[70vh] flex flex-col items-center justify-center mt-16 p-8 text-center">
-                <h1 className="text-2xl font-bold text-[#030A21] mb-2" style={{ fontFamily: "Poppins, sans-serif" }}>
+                <h1 className="text-2xl font-bold text-[#030A21] mb-2" style={{ fontFamily: "var(--font-poppins), sans-serif" }}>
                     Brochure Not Available
                 </h1>
-                <p className="text-sm text-gray-500 mb-6 max-w-md" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <p className="text-sm text-gray-500 mb-6 max-w-md" style={{ fontFamily: "var(--font-outfit), sans-serif" }}>
                     This course brochure is currently unpublished or could not be found.
                 </p>
                 <Link
@@ -697,9 +699,14 @@ function CourseDetailsPage({
             {/* YouTube Embed or Course Image */}
             <div className="flex justify-center items-center w-full max-sm:mt-10 max-sm:mb-6">
                 {showImage ? (
-                    <img
+                    <Image
                         src={formattedBrochureImg}
                         alt={coursed?.name || "Course Image"}
+                        width={1555}
+                        height={1011}
+                        priority
+                        sizes="85vw"
+                        unoptimized={!shouldOptimizeImage(formattedBrochureImg)}
                         className="w-full h-[90vh] max-sm:h-[40vh] rounded-xl shadow-lg scale-75 max-sm:scale-100 max-sm:mt-14 object-contain"
                     />
                 ) : (
@@ -714,10 +721,10 @@ function CourseDetailsPage({
             </div>
 
             {/* Course Heading */}
-            <h1 className="text-2xl lg:text-4xl font-semibold  text-[#3C3C3C]" style={{ fontFamily: "Poppins, sans-serif" }}>
+            <h1 className="text-2xl lg:text-4xl font-semibold  text-[#3C3C3C]" style={{ fontFamily: "var(--font-poppins), sans-serif" }}>
                 {coursed?.name}
             </h1>
-            <p className="mb-10 text-[#4E5566]" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <p className="mb-10 text-[#4E5566]" style={{ fontFamily: "var(--font-outfit), sans-serif" }}>
                 {coursed?.description}
             </p>
 

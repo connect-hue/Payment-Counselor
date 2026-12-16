@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 const filterData = [
   { name: "Pharmacist", img: "/Assets/pharmacist.jpg" },
@@ -25,14 +26,18 @@ const FilterSection = () => {
           >
             <div className="p-4 flex flex-col h-full justify-between">
               <div>
-                <img
+                <Image
                   src={data.img}
                   alt={data.name}
+                  width={800}
+                  height={600}
+                  priority={index < 4}
+                  sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 70vw"
                   className="mb-4 rounded-md bg-white max-sm:w-[70vw] w-full sm:h-[300px] object-cover"
                 />
                 <div className="text-center min-h-[3rem] flex items-center justify-center">
                   <h5 className="text-lg font-semibold text-[#030A21]"
-                    style={{ fontFamily: "'Poppins', sans-serif" }}>{data.name}</h5>
+                    style={{ fontFamily: "var(--font-poppins), sans-serif" }}>{data.name}</h5>
                 </div>
               </div>
               <Link

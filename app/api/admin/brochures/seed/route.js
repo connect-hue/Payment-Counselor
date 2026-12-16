@@ -4,6 +4,7 @@ import Brochure from "@/src/models/Brochure";
 import { initialBrochuresData } from "@/src/data/defaultBrochures";
 import { requireAdmin } from "@/src/utils/auth";
 import { slugify } from "@/src/utils/slugify";
+import { revalidatePublicPages } from "@/src/utils/revalidate";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,7 @@ export async function POST(request) {
       }
     }
 
+    revalidatePublicPages();
     return NextResponse.json({
       message: `Sync completed. Created: ${createdCount}, Checked/Updated: ${updatedCount}`,
     }, { status: 200 });

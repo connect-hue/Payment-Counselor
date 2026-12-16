@@ -187,7 +187,7 @@ const AdminBrochuresDashboard = () => {
         {/* Top Action Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 mb-6 border-b border-gray-200">
           <div>
-            <h2 className="text-2xl font-bold text-[#030A21]" style={{ fontFamily: "'Poppins', sans-serif" }}>
+            <h2 className="text-2xl font-bold text-[#030A21]" style={{ fontFamily: "var(--font-poppins), sans-serif" }}>
               Brochures Directory
             </h2>
             <p className="text-sm text-gray-500 mt-1">

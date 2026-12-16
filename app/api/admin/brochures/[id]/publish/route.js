@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import connectDB from "@/src/utils/db";
 import Brochure from "@/src/models/Brochure";
 import { requireAdmin } from "@/src/utils/auth";
+import { revalidatePublicPages } from "@/src/utils/revalidate";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ export async function PATCH(request, { params }) {
     brochure.updatedByName = admin.name || "Admin";
     await brochure.save();
 
+    revalidatePublicPages();
     return NextResponse.json(brochure, { status: 200 });
   } catch (error) {
     console.error("Brochure Publish Toggle Error:", error);

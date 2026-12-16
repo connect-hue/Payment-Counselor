@@ -42,7 +42,7 @@ const Header = () => {
                   ? "text-[#00D9B7]"
                   : "text-slate-800 hover:text-[#00D9B7]"
               }`}
-              style={{ fontFamily: "'Poppins', sans-serif" }}
+              style={{ fontFamily: "var(--font-poppins), sans-serif" }}
             >
               Our Courses
               {isCoursesActive && (
@@ -59,7 +59,7 @@ const Header = () => {
                   ? "text-[#00D9B7]"
                   : "text-slate-800 hover:text-[#00D9B7]"
               }`}
-              style={{ fontFamily: "'Poppins', sans-serif" }}
+              style={{ fontFamily: "var(--font-poppins), sans-serif" }}
             >
               Placements
               {isPlacementsActive && (

@@ -133,7 +133,7 @@ const AdminDashboard = () => {
           <div>
             <h2
               className="text-2xl font-bold text-[#030A21]"
-              style={{ fontFamily: "'Poppins', sans-serif" }}
+              style={{ fontFamily: "var(--font-poppins), sans-serif" }}
             >
               Candidate Placements
             </h2>
@@ -146,7 +146,7 @@ const AdminDashboard = () => {
             <button
               onClick={() => router.push("/admin/placements/new")}
               className="px-4 py-2 bg-[#00D9B7] text-[#030A21] font-bold text-sm rounded-lg hover:bg-[#00c4a5] transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
-              style={{ fontFamily: "'Poppins', sans-serif" }}
+              style={{ fontFamily: "var(--font-poppins), sans-serif" }}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
@@ -456,25 +456,25 @@ const AdminDashboard = () => {
                 <div className="flex-1 mt-2 sm:mt-0">
                   <h2
                     className="text-2xl font-bold text-[#030A21]"
-                    style={{ fontFamily: "'Poppins', sans-serif" }}
+                    style={{ fontFamily: "var(--font-poppins), sans-serif" }}
                   >
                     {previewPlacement.name}
                   </h2>
                   <p
                     className="text-sm font-semibold text-[#00D9B7] uppercase tracking-wide mt-1"
-                    style={{ fontFamily: "'Poppins', sans-serif" }}
+                    style={{ fontFamily: "var(--font-poppins), sans-serif" }}
                   >
                     {previewPlacement.role}
                   </p>
                   <p
                     className="text-sm text-gray-500 mt-0.5"
-                    style={{ fontFamily: "'Poppins', sans-serif" }}
+                    style={{ fontFamily: "var(--font-poppins), sans-serif" }}
                   >
                     {previewPlacement.qualification}
                   </p>
                   <div
                     className="mt-3 inline-block rounded-md bg-[#F7DD4B]/20 px-3 py-1 text-sm font-bold text-[#17264B]"
-                    style={{ fontFamily: "'Poppins', sans-serif" }}
+                    style={{ fontFamily: "var(--font-poppins), sans-serif" }}
                   >
                     {previewPlacement.packages.join(" & ")}
                   </div>
@@ -524,7 +524,7 @@ const AdminDashboard = () => {
           onClick={(e) => !deleting && e.target === e.currentTarget && setDeleteCandidate(null)}
         >
           <div className="w-full max-w-md bg-white rounded-xl shadow-2xl p-6 border border-gray-100">
-            <h3 className="text-lg font-bold text-[#030A21]" style={{ fontFamily: "'Poppins', sans-serif" }}>
+            <h3 className="text-lg font-bold text-[#030A21]" style={{ fontFamily: "var(--font-poppins), sans-serif" }}>
               Confirm Placement Deletion
             </h3>
             <p className="text-sm text-gray-500 mt-2 leading-relaxed">

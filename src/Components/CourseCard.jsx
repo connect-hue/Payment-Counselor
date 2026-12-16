@@ -1,5 +1,7 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { shouldOptimizeImage } from "../utils/imageHelpers";
 
 
 const CourseCard = ({ course, onClick, showFees = true }) => {
@@ -13,8 +15,24 @@ const CourseCard = ({ course, onClick, showFees = true }) => {
       className="w-full h-full border border-[#00D9B7] flex flex-col justify-between transition-shadow duration-200 hover:shadow-md">
       <div className="p-4 flex flex-col h-full justify-between">
         <div>
-          <img src={course.brochure} alt={course.name}
-            className="mb-4 rounded-md bg-white w-full object-cover" />
+          {course.brochure ? (
+            <Image
+              src={course.brochure}
+              alt={course.name}
+              width={1555}
+              height={1011}
+              sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
+              unoptimized={!shouldOptimizeImage(course.brochure)}
+              className="mb-4 rounded-md bg-white w-full h-auto object-cover" />
+          ) : (
+            <div
+              role="img"
+              aria-label={course.name}
+              className="mb-4 rounded-md w-full aspect-[7/5] flex items-center justify-center p-4 text-center font-semibold text-gray-600"
+              style={{ background: "rgba(153, 246, 228, 0.3)" }}>
+              {course.name}
+            </div>
+          )}
           <div className="text-left min-h-[3.5rem] flex items-center">
             <h3 className="font-semibold text-lg mt-1 line-clamp-2">{course.name}</h3>
           </div>

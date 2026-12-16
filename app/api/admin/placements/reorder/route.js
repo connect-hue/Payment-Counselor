@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import connectDB from "@/src/utils/db";
 import Placement from "@/src/models/Placement";
 import { requireAdmin } from "@/src/utils/auth";
+import { revalidatePublicPages } from "@/src/utils/revalidate";
 
 export async function PATCH(request) {
   try {
@@ -25,6 +26,7 @@ export async function PATCH(request) {
 
     await Placement.bulkWrite(bulkOps);
 
+    revalidatePublicPages();
     return NextResponse.json(
       { message: "Placements reordered successfully." },
       { status: 200 }
