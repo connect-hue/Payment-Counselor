@@ -11,6 +11,16 @@ const nextConfig = {
       },
     ];
   },
+  // Keep the whole site out of search engines. Not blocked in robots.txt on
+  // purpose: crawlers must be able to fetch a page to see this header.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
   images: {
     // Keep in sync with shouldOptimizeImage() in src/utils/imageHelpers.js
     remotePatterns: [
